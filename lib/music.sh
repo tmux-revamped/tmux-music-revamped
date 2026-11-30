@@ -3,17 +3,17 @@
 [ -n "${MUSIC_REVAMPED_MUSIC_LOADED:-}" ] && return 0
 MUSIC_REVAMPED_MUSIC_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
 
 music_revamped_format() {
@@ -21,24 +21,18 @@ music_revamped_format() {
 }
 
 music_revamped_resolve() {
-  env | MUSIC_REVAMPED_ROWS="${MUSIC_REVAMPED_SETTINGS}" MUSIC_REVAMPED_VALUES="$1" awk -v live="${MUSIC_REVAMPED_LIVE}" '
+  music_revamped_resolve_rows="${MUSIC_REVAMPED_SETTINGS}" music_revamped_resolve_values="$1" awk -v live="${MUSIC_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["MUSIC_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["MUSIC_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["music_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["music_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["MUSIC_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "MUSIC_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -47,17 +41,16 @@ music_revamped_resolve() {
 }
 
 music_revamped_setting_rows() {
-  music_revamped_setting_rows_format=$(music_revamped_format)
-  music_revamped_setting_rows_live=$(tmux display-message -p "${music_revamped_setting_rows_format}" 2>/dev/null) || music_revamped_setting_rows_live=""
+  music_revamped_setting_rows_format=$(music_revamped_format) || return
+  music_revamped_setting_rows_live=$(revamped_tmux_fields "${music_revamped_setting_rows_format}") || return
   music_revamped_resolve "${music_revamped_setting_rows_live}"
 }
 
 music_revamped_load() {
-  music_revamped_load_values=$(music_revamped_setting_rows)
+  music_revamped_load_values=$(music_revamped_setting_rows) || return
   while IFS='	' read -r music_revamped_load_name music_revamped_load_value; do
-    IFS= read -r "MUSIC_REVAMPED_S_${music_revamped_load_name}" <<EOF
-${music_revamped_load_value}
-EOF
+    revamped_tmux_decode "${music_revamped_load_value}" || return
+    eval "MUSIC_REVAMPED_S_${music_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${music_revamped_load_values}
 EOF
@@ -87,7 +80,8 @@ music_revamped_emit() {
     *\;) music_revamped_emit_arg="${music_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    MUSIC_REVAMPED_PLAN="${MUSIC_REVAMPED_PLAN}${music_revamped_emit_arg:-${MUSIC_REVAMPED_EMPTY}}
+    revamped_tmux_word "${music_revamped_emit_arg}"
+    MUSIC_REVAMPED_PLAN="${MUSIC_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${MUSIC_REVAMPED_EMPTY}}
 "
   done
   MUSIC_REVAMPED_PLAN="${MUSIC_REVAMPED_PLAN}
@@ -113,7 +107,8 @@ music_revamped_send() {
     [ -z "${music_revamped_send_sep}" ] || set -- "$@" "${music_revamped_send_sep}"
     music_revamped_send_sep=""
     [ "${music_revamped_send_line}" != "${MUSIC_REVAMPED_EMPTY}" ] || music_revamped_send_line=""
-    set -- "$@" "${music_revamped_send_line}"
+    revamped_tmux_unword "${music_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${MUSIC_REVAMPED_PLAN}
 PLAN
@@ -127,7 +122,8 @@ music_revamped_send_each() {
   while IFS= read -r music_revamped_send_each_line; do
     if [ -n "${music_revamped_send_each_line}" ]; then
       [ "${music_revamped_send_each_line}" != "${MUSIC_REVAMPED_EMPTY}" ] || music_revamped_send_each_line=""
-      set -- "$@" "${music_revamped_send_each_line}"
+      revamped_tmux_unword "${music_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -145,22 +141,22 @@ music_revamped_deliver() {
 }
 
 music_revamped_lines() {
-  printf '%s' "${MUSIC_REVAMPED_PLAN}" | awk -v empty="${MUSIC_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${MUSIC_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${MUSIC_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 music_revamped_json() {
-  printf '%s' "${MUSIC_REVAMPED_PLAN}" | awk -v empty="${MUSIC_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${MUSIC_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${MUSIC_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -173,7 +169,7 @@ music_revamped_bindings() {
 }
 
 music_revamped_setting_name() {
-  music_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  music_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${MUSIC_REVAMPED_NAMES} " in
   *" ${music_revamped_setting_name_raw} "*) printf '%s\n' "${music_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -205,7 +201,7 @@ music_revamped_job_quote() {
 }
 
 music_revamped_carried() {
-  music_revamped_carried_set=$(env | sed -n 's/^MUSIC_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  music_revamped_carried_set=$(env | sed -n 's/^MUSIC_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${music_revamped_carried_set}" ] || return 0
   printf '%s\n' "${music_revamped_carried_set}" | MUSIC_REVAMPED_WANTED="${MUSIC_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["MUSIC_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -228,13 +224,13 @@ music_revamped_carried() {
 
 music_revamped_tools() {
   music_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/music-revamped"
-  MUSIC_REVAMPED_TOOL=$(music_revamped_literal "${music_revamped_tools_path}")
-  MUSIC_REVAMPED_JOB=$(music_revamped_job_quote "${music_revamped_tools_path}")
-  music_revamped_tools_rows=$(music_revamped_carried)
+  MUSIC_REVAMPED_TOOL=$(music_revamped_literal "${music_revamped_tools_path}") || return
+  MUSIC_REVAMPED_JOB=$(music_revamped_job_quote "${music_revamped_tools_path}") || return
+  music_revamped_tools_rows=$(music_revamped_carried) || return
   while IFS='	' read -r music_revamped_tools_flag music_revamped_tools_value; do
     [ -n "${music_revamped_tools_flag}" ] || continue
-    MUSIC_REVAMPED_TOOL="${MUSIC_REVAMPED_TOOL} --${music_revamped_tools_flag} $(music_revamped_literal "${music_revamped_tools_value}")"
-    MUSIC_REVAMPED_JOB="${MUSIC_REVAMPED_JOB} --${music_revamped_tools_flag} $(music_revamped_job_quote "${music_revamped_tools_value}")"
+    MUSIC_REVAMPED_TOOL="${MUSIC_REVAMPED_TOOL} --${music_revamped_tools_flag} $(music_revamped_literal "${music_revamped_tools_value}")" || return
+    MUSIC_REVAMPED_JOB="${MUSIC_REVAMPED_JOB} --${music_revamped_tools_flag} $(music_revamped_job_quote "${music_revamped_tools_value}")" || return
   done <<EOF
 ${music_revamped_tools_rows}
 EOF
@@ -521,8 +517,7 @@ music_revamped_show_now() {
   if [ -n "${MUSIC_REVAMPED_S_artist}" ]; then
     music_revamped_cut "${MUSIC_REVAMPED_S_artist}" "${MUSIC_REVAMPED_S_max_len}"
     music_revamped_doubled "${MUSIC_REVAMPED_CUT}"
-    # shellcheck disable=SC2059
-    music_revamped_show_now_text=$(printf "${MUSIC_REVAMPED_S_format}" "${music_revamped_show_now_text}" "${MUSIC_REVAMPED_DOUBLED}")
+    music_revamped_show_now_text=$(revamped_publish_format "${MUSIC_REVAMPED_S_format}" "${music_revamped_show_now_text}" "${MUSIC_REVAMPED_DOUBLED}") || return
   fi
   music_revamped_print "${MUSIC_REVAMPED_S_before}${music_revamped_show_now_text}${MUSIC_REVAMPED_S_after}"
 }
@@ -582,8 +577,7 @@ music_revamped_show_time() {
   music_revamped_clock "${MUSIC_REVAMPED_S_duration}"
   music_revamped_show_time_total="${MUSIC_REVAMPED_CLOCK}"
   music_revamped_clock "${MUSIC_REVAMPED_S_position}"
-  # shellcheck disable=SC2059
-  printf "${MUSIC_REVAMPED_S_time_format}\n" "${MUSIC_REVAMPED_CLOCK}" "${music_revamped_show_time_total}"
+  revamped_publish_format "${MUSIC_REVAMPED_S_time_format}\n" "${MUSIC_REVAMPED_CLOCK}" "${music_revamped_show_time_total}"
 }
 
 music_revamped_show() {
@@ -605,7 +599,7 @@ music_revamped_show() {
 }
 
 music_revamped_status() {
-  music_revamped_load
+  music_revamped_load || return
   music_revamped_now
   music_revamped_limit
   if music_revamped_stale && ! music_revamped_locked; then
@@ -618,7 +612,7 @@ music_revamped_publish() {
   music_revamped_refresh
   [ "${MUSIC_REVAMPED_STORED}" = 1 ] || return 0
   for music_revamped_publish_metric in ${MUSIC_REVAMPED_S_published}; do
-    music_revamped_publish_value=$(music_revamped_show "${music_revamped_publish_metric}")
+    music_revamped_publish_value=$(music_revamped_show "${music_revamped_publish_metric}") || return
     revamped_publish_add "@music_revamped_out_${music_revamped_publish_metric}" "${music_revamped_publish_value}"
   done
   revamped_publish_commit || :
@@ -681,13 +675,13 @@ music_revamped_control() {
     return 0
     ;;
   esac
-  music_revamped_load
+  music_revamped_load || return
   [ "${MUSIC_REVAMPED_S_render}" = options ] || return 0
   music_revamped_publish
 }
 
 music_revamped_plan_keys() {
-  music_revamped_plan_keys_tool=$(music_revamped_tmux_string "${MUSIC_REVAMPED_TOOL}")
+  music_revamped_plan_keys_tool=$(music_revamped_tmux_string "${MUSIC_REVAMPED_TOOL}") || return
   case "${MUSIC_REVAMPED_S_menu_key}: ${MUSIC_REVAMPED_KEYS} " in
   "${MUSIC_REVAMPED_DEFAULT_MENU_KEY}:"*" ${MUSIC_REVAMPED_DEFAULT_MENU_KEY} "*) MUSIC_REVAMPED_SKIPPED="${MUSIC_REVAMPED_DEFAULT_MENU_KEY}" ;;
   *) music_revamped_bind "${MUSIC_REVAMPED_S_menu_key}" "Music menu" display-menu -T "${MUSIC_REVAMPED_TITLE}" "Play/Pause" p "run-shell \"${music_revamped_plan_keys_tool} play-pause\"" Next n "run-shell \"${music_revamped_plan_keys_tool} next\"" Previous b "run-shell \"${music_revamped_plan_keys_tool} prev\"" ;;
@@ -744,35 +738,35 @@ music_revamped_plan_status() {
     music_revamped_plan_status_now=$(tmux show-option -gqv "${music_revamped_plan_status_option}" 2>/dev/null) || music_revamped_plan_status_now=""
     music_revamped_plan_status_all="${music_revamped_plan_status_all} ${music_revamped_plan_status_now}"
     case "${music_revamped_plan_status_now}" in
-    *"#{music"*"}"*) music_revamped_plan_status_new=$(music_revamped_replaced "${music_revamped_plan_status_now}") ;;
+    *"#{music"*"}"*) music_revamped_plan_status_new=$(music_revamped_replaced "${music_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${music_revamped_plan_status_new}" != "${music_revamped_plan_status_now}" ] || continue
     music_revamped_emit set-option -gq "${music_revamped_plan_status_option}" "${music_revamped_plan_status_new}"
   done
-  music_revamped_plan_status_used=$(music_revamped_used "${music_revamped_plan_status_all}")
+  music_revamped_plan_status_used=$(music_revamped_used "${music_revamped_plan_status_all}") || return
   [ "${music_revamped_plan_status_used}" = "${MUSIC_REVAMPED_S_published}" ] || music_revamped_emit set-option -gq @music_revamped_published "${music_revamped_plan_status_used}"
   MUSIC_REVAMPED_S_published="${music_revamped_plan_status_used}"
 }
 
 music_revamped_plan() {
-  music_revamped_load
-  music_revamped_version
+  music_revamped_load || return
+  music_revamped_version || return
   MUSIC_REVAMPED_NOTES=0
   ! music_revamped_version_ge "${MUSIC_REVAMPED_TMUX}" "${MUSIC_REVAMPED_NOTES_SINCE}" || MUSIC_REVAMPED_NOTES=1
-  music_revamped_tools
-  MUSIC_REVAMPED_KEYS=$(music_revamped_held)
+  music_revamped_tools || return
+  MUSIC_REVAMPED_KEYS=$(music_revamped_held) || return
   MUSIC_REVAMPED_PLAN="" MUSIC_REVAMPED_SKIPPED="" MUSIC_REVAMPED_BOUND=""
-  music_revamped_plan_keys
+  music_revamped_plan_keys || return
   music_revamped_plan_status
 }
 
 music_revamped_apply() {
-  music_revamped_plan
+  music_revamped_plan || return
   music_revamped_apply_status=0
   music_revamped_deliver || music_revamped_apply_status=1
   if [ "${MUSIC_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/music-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/music-revamped" || return
   else
     tmux set-option -gqu @music_revamped_ticker_pid 2>/dev/null || :
   fi

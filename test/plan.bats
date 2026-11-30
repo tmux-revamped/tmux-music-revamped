@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/music_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/music_helpers.bash"
@@ -22,8 +21,8 @@ settled() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@music_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@music_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@music_revamped_ticker_pid	\" \"""${FAKE}/vars\" || :)
+printf \"%s\\n@music_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -74,7 +73,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 @test "plan - the default menu key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-m     display-menu -T mine\n' >"${FAKE}/keys"
-  planned 'music_revamped_plan; printf "[%s]\n" "${MUSIC_REVAMPED_SKIPPED}"; '
+  planned "music_revamped_plan; printf \"[%s]\\n\" \"\${MUSIC_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-m]" ]]
   printf 'bind-key    -T prefix M-m     display-menu -T Music x "" "run-shell /old/bin/music-revamped next"\n' >"${FAKE}/keys"
 
@@ -90,7 +89,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   option next_key M-m
 
   # Act
-  planned 'music_revamped_plan; printf "[%s]\n" "${MUSIC_REVAMPED_SKIPPED}"; '
+  planned "music_revamped_plan; printf \"[%s]\\n\" \"\${MUSIC_REVAMPED_SKIPPED}\"; "
 
   # Assert
   [[ "${lines[0]}" == "[M-m]" ]]

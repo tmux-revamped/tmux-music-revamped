@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -78,24 +77,24 @@ playerctl_player() {
   printf '%s\n' "$6" >"${FAKE}/players/$1/mpris:length"
   printf '%s\n' "$1" >>"${FAKE}/players/list"
   quiet playerctl 'printf "%s\n" "$*" >>"'"${FAKE}"'/asked"
-root="'"${FAKE}"'/players"
-player=$(head -n 1 "${root}/list")
-if [ "$1" = -p ]; then
-  player="$2"
+root="'"${FAKE}/players\"
+player=\$(head -n 1 \"\${root}/list\")
+if [ \"\$1\" = -p ]; then
+  player=\"\$2\"
   shift 2
 fi
-case "$1" in
---list-all) cat "${root}/list" ;;
-status | position) cat "${root}/${player}/$1" ;;
-metadata) cat "${root}/${player}/$2" ;;
+case \"\$1\" in
+--list-all) cat \"\${root}/list\" ;;
+status | position) cat \"\${root}/\${player}/\$1\" ;;
+metadata) cat \"\${root}/\${player}/\$2\" ;;
 *) : ;;
-esac'
+esac"
 }
 
 cmus() {
   printf '%s\n' "$@" >"${FAKE}/cmus"
-  quiet cmus-remote 'printf "%s\n" "$*" >>"'"${FAKE}"'/asked"
-[ "$1" != -Q ] || cat "'"${FAKE}"'/cmus"'
+  quiet cmus-remote 'printf "%s\n" "$*" >>"'"${FAKE}/asked\"
+[ \"\$1\" != -Q ] || cat \"${FAKE}"'/cmus"'
 }
 
 spotify() {
@@ -203,8 +202,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/music-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/music-revamped" "$@"
 }
 
 tool_path() {
@@ -217,9 +217,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

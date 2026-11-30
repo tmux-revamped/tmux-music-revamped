@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/music_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/music_helpers.bash"
@@ -9,12 +8,12 @@ reading() {
 }
 
 source_is() {
-  lib_run music 'music_revamped_source; printf "%s\n" "${MUSIC_REVAMPED_SOURCE}"'
+  lib_run music "music_revamped_source; printf \"%s\\n\" \"\${MUSIC_REVAMPED_SOURCE}\""
 }
 
 @test "readers - with no player the source is none and nothing is read" {
   # Arrange
-  local script='music_revamped_source; printf "[%s]" "${MUSIC_REVAMPED_SOURCE}"; music_revamped_read; printf "[end]\n"'
+  local script="music_revamped_source; printf \"[%s]\" \"\${MUSIC_REVAMPED_SOURCE}\"; music_revamped_read; printf \"[end]\\n\""
 
   # Act
   lib_run music "${script}"
@@ -181,7 +180,7 @@ source_is() {
   playerctl_player spotify Playing "Blue #1 Train;" "John Coltrane" 75.2 643000000
 
   # Act
-  lib_run music 'music_revamped_refresh; printf "[%s]" "${MUSIC_REVAMPED_STORED}"'
+  lib_run music "music_revamped_refresh; printf \"[%s]\" \"\${MUSIC_REVAMPED_STORED}\""
 
   # Assert
   [[ "${output}" == "[1]" ]]
@@ -206,7 +205,7 @@ source_is() {
 
 @test "readers - every status a player can say is stored as playing, paused, stopped or unknown" {
   # Arrange
-  local script='for MUSIC_REVAMPED_S_status in Playing PAUSED Stopped "Now playing" weird ""; do music_revamped_normal; printf "%s " "${MUSIC_REVAMPED_S_status}"; done'
+  local script="for MUSIC_REVAMPED_S_status in Playing PAUSED Stopped \"Now playing\" weird \"\"; do music_revamped_normal; printf \"%s \" \"\${MUSIC_REVAMPED_S_status}\"; done"
 
   # Act
   lib_run music "${script}"
@@ -220,7 +219,7 @@ source_is() {
   : >"${FAKE}/refused"
 
   # Act
-  lib_run music 'music_revamped_refresh; printf "[%s]" "${MUSIC_REVAMPED_STORED}"'
+  lib_run music "music_revamped_refresh; printf \"[%s]\" \"\${MUSIC_REVAMPED_STORED}\""
 
   # Assert
   [[ "${output}" == "[0]" ]]

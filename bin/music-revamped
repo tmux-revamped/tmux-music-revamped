@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 music_revamped_self="$0"
 case "${music_revamped_self}" in
 */*) ;;
-*) music_revamped_self="$(command -v -- "${music_revamped_self}")" ;;
+*) music_revamped_self="$(command -v -- "${music_revamped_self}")" || exit ;;
 esac
 music_revamped_lib="$(cd "${music_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${music_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/music.sh
-. "${REVAMPED_LIB}/music.sh"
+. "${REVAMPED_LIB}/music.sh" || exit
 
 music_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=music-revamped REVAMPED_UI_VERSION="${MUSIC_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="now playing in the status bar"
   if [ -n "${MUSIC_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${MUSIC_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=MUSIC_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 music_revamped_usage() {
-  music_revamped_interface
+  music_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 music_revamped_bad() {
-  music_revamped_interface
+  music_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -186,36 +186,35 @@ music_revamped_doctor_keys() {
 }
 
 music_revamped_doctor_settings() {
-  music_revamped_doctor_settings_rows=$(music_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  music_revamped_doctor_settings_rows=$(music_revamped_setting_rows) || return
   revamped_doctor_settings "${MUSIC_REVAMPED_KINDS}" "${music_revamped_doctor_settings_rows}"
 }
 
 music_revamped_doctor() {
-  music_revamped_plan
+  music_revamped_plan || return
   revamped_doctor_tmux
   music_revamped_doctor_source
   music_revamped_doctor_control
-  music_revamped_doctor_settings
+  music_revamped_doctor_settings || return
   music_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr date
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 music_revamped_list() {
-  music_revamped_plan
+  music_revamped_plan || return
   if [ -n "${music_revamped_json}" ]; then
-    music_revamped_json
+    music_revamped_json || return
     return 0
   fi
   music_revamped_lines
 }
 
 music_revamped_apply_command() {
-  music_revamped_apply
-  music_revamped_apply_command_sent=$(music_revamped_bindings)
+  music_revamped_apply || return 1
+  music_revamped_apply_command_sent=$(music_revamped_bindings) || return
   case "${music_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${music_revamped_apply_command_sent}" ;;
@@ -223,9 +222,9 @@ music_revamped_apply_command() {
 }
 
 music_revamped_refresh_command() {
-  music_revamped_load
+  music_revamped_load || return
   music_revamped_refresh
-  [ "${MUSIC_REVAMPED_STORED}" = 1 ] || music_revamped_bad "no tmux server is running, so the reading has nowhere to go"
+  [ "${MUSIC_REVAMPED_STORED}" = 1 ] || music_revamped_bad "no tmux server is running, so the reading has nowhere to go" || return
   case "${MUSIC_REVAMPED_S_status}:${MUSIC_REVAMPED_S_title}" in
   *:) printf 'Refreshed. Nothing is playing.\n' ;;
   *) printf 'Refreshed. %s is %s.\n' "${MUSIC_REVAMPED_S_title}" "${MUSIC_REVAMPED_S_status}" ;;
@@ -241,16 +240,14 @@ music_revamped_status_command() {
 }
 
 music_revamped_daemon_command() {
-  set +e
   music_revamped_daemon
   music_revamped_daemon_command_ended=$?
-  set -e
   [ "${music_revamped_daemon_command_ended}" -ne 0 ] || exec "${music_revamped_self}" daemon
 }
 
 music_revamped_start_menu() {
-  revamped_cli_require_terminal
-  music_revamped_start_menu_choice=$(revamped_cli_menu "Show what is playing" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  music_revamped_start_menu_choice=$(revamped_cli_menu "Show what is playing" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${music_revamped_start_menu_choice}" in
   "Show what is playing") music_revamped_refresh_command ;;
   "List the bindings") music_revamped_list ;;
@@ -273,18 +270,18 @@ music_revamped_dispatch() {
 
 music_revamped_known() {
   [ "$1" != --theme ] || return 0
-  music_revamped_known_name=$(music_revamped_setting_name "$1")
+  music_revamped_known_name=$(music_revamped_setting_name "$1") || return
   [ -n "${music_revamped_known_name}" ] || music_revamped_usage "unknown option '$1'"
 }
 
 music_revamped_set() {
-  music_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  music_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "MUSIC_REVAMPED_${music_revamped_set_upper}=$2"
 }
 
 music_revamped_option() {
-  music_revamped_option_name=$(music_revamped_setting_name "$1")
-  [ -n "${music_revamped_option_name}" ] || music_revamped_usage "unknown option '$1'"
+  music_revamped_option_name=$(music_revamped_setting_name "$1") || return
+  [ -n "${music_revamped_option_name}" ] || music_revamped_usage "unknown option '$1'" || return
   music_revamped_set "${music_revamped_option_name}" "$2"
 }
 
@@ -300,10 +297,10 @@ music_revamped_check_number() {
 }
 
 music_revamped_check() {
-  music_revamped_check_number interval "${MUSIC_REVAMPED_INTERVAL-0}"
-  music_revamped_check_number max-len "${MUSIC_REVAMPED_MAX_LEN-0}"
-  music_revamped_check_number progress-width "${MUSIC_REVAMPED_PROGRESS_WIDTH-0}"
-  music_revamped_check_switch auto-hide "${MUSIC_REVAMPED_AUTO_HIDE-0}"
+  music_revamped_check_number interval "${MUSIC_REVAMPED_INTERVAL-0}" || return
+  music_revamped_check_number max-len "${MUSIC_REVAMPED_MAX_LEN-0}" || return
+  music_revamped_check_number progress-width "${MUSIC_REVAMPED_PROGRESS_WIDTH-0}" || return
+  music_revamped_check_switch auto-hide "${MUSIC_REVAMPED_AUTO_HIDE-0}" || return
   case "${MUSIC_REVAMPED_RENDER-jobs}" in
   jobs | options) return 0 ;;
   *) music_revamped_bad "--render must be jobs or options, got: ${MUSIC_REVAMPED_RENDER}" ;;
@@ -322,30 +319,30 @@ music_revamped_main() {
     0:--json) music_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${music_revamped_arg}" ;;
     0:--theme=*) music_revamped_theme="${music_revamped_arg#--theme=}" ;;
-    0:--*=*) music_revamped_option "${music_revamped_arg%%=*}" "${music_revamped_arg#*=}" ;;
+    0:--*=*) music_revamped_option "${music_revamped_arg%%=*}" "${music_revamped_arg#*=}" || return ;;
     0:--*)
-      music_revamped_known "${music_revamped_arg}"
-      [ "${music_revamped_left}" -gt 0 ] || music_revamped_usage "option '${music_revamped_arg}' needs a value"
+      music_revamped_known "${music_revamped_arg}" || return
+      [ "${music_revamped_left}" -gt 0 ] || music_revamped_usage "option '${music_revamped_arg}' needs a value" || return
       if [ "${music_revamped_arg}" = --theme ]; then
         music_revamped_theme="$1"
       else
-        music_revamped_option "${music_revamped_arg}" "$1"
+        music_revamped_option "${music_revamped_arg}" "$1" || return
       fi
       shift
       music_revamped_left=$((music_revamped_left - 1))
       ;;
-    0:-?*) music_revamped_usage "unknown option '${music_revamped_arg}'" ;;
+    0:-?*) music_revamped_usage "unknown option '${music_revamped_arg}'" || return ;;
     *) set -- "$@" "${music_revamped_arg}" ;;
     esac
   done
-  music_revamped_check
+  music_revamped_check || return
   music_revamped_run "${music_revamped_theme}" "$@"
 }
 
 music_revamped_run() {
   music_revamped_run_theme="$1"
   shift
-  [ -z "${music_revamped_json}" ] || [ "${1:-}" = list ] || music_revamped_usage "option '--json' works only with list"
+  [ -z "${music_revamped_json}" ] || [ "${1:-}" = list ] || music_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) music_revamped_apply ;;
   status) music_revamped_status_command "${2:-}" ;;
@@ -353,8 +350,8 @@ music_revamped_run() {
   play-pause | next | prev) music_revamped_control "$1" ;;
   daemon) music_revamped_daemon_command ;;
   *)
-    music_revamped_interface
-    revamped_cli_start "${music_revamped_run_theme}"
+    music_revamped_interface || return
+    revamped_cli_start "${music_revamped_run_theme}" || return
     music_revamped_dispatch "$@"
     ;;
   esac

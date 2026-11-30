@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${MUSIC_REVAMPED_STATE_LOADED:-}" ] && return 0
 MUSIC_REVAMPED_STATE_LOADED=1
@@ -54,7 +53,6 @@ MUSIC_REVAMPED_S_artist=''
 MUSIC_REVAMPED_S_position=''
 MUSIC_REVAMPED_S_duration=''
 MUSIC_REVAMPED_S_published=''
-MUSIC_REVAMPED_METRICS='now icon status title artist progress time'
 MUSIC_REVAMPED_DEFAULT_MENU_KEY='M-m'
 MUSIC_REVAMPED_DEFAULT_INTERVAL=5
 MUSIC_REVAMPED_DEFAULT_WIDTH=10
@@ -83,7 +81,6 @@ MUSIC_REVAMPED_BAR=''
 MUSIC_REVAMPED_CLOCK=''
 MUSIC_REVAMPED_WHOLE=0
 REVAMPED_CACHE_PREFIX=music_revamped
-REVAMPED_LOG_NS=music-revamped
 MUSIC_REVAMPED_KINDS='interval	number
 max_len	number
 progress_width	number 0 200

@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/music_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/music_helpers.bash"
@@ -14,7 +13,7 @@ status_of() {
 
 @test "music - a text longer than the limit is cut at whole characters and marked, and a limit of zero or junk keeps it whole" {
   # Arrange
-  local script='for limit in 4 0 x 99; do music_revamped_cut "Größe é ok" "${limit}"; printf "[%s]" "${MUSIC_REVAMPED_CUT}"; done'
+  local script="for limit in 4 0 x 99; do music_revamped_cut \"Größe é ok\" \"\${limit}\"; printf \"[%s]\" \"\${MUSIC_REVAMPED_CUT}\"; done"
 
   # Act
   lib_run music "${script}"
@@ -25,7 +24,7 @@ status_of() {
 
 @test "music - a cut leaves the locale as it found it, set or unset" {
   # Arrange
-  local script='LC_ALL=POSIX; music_revamped_cut "abcdef" 2; printf "[%s]" "${LC_ALL}"; unset LC_ALL; music_revamped_cut "abcdef" 2; printf "[%s]" "${LC_ALL-unset}"'
+  local script="LC_ALL=POSIX; music_revamped_cut \"abcdef\" 2; printf \"[%s]\" \"\${LC_ALL}\"; unset LC_ALL; music_revamped_cut \"abcdef\" 2; printf \"[%s]\" \"\${LC_ALL-unset}\""
 
   # Act
   lib_run music "${script}"
@@ -70,7 +69,7 @@ status_of() {
 
 @test "music - the icon follows the state, and auto hide keeps it only while a track plays or is paused" {
   # Arrange
-  local script='for MUSIC_REVAMPED_S_auto_hide in 1 0; do for MUSIC_REVAMPED_S_status in playing paused stopped unknown; do printf "[%s]" "$(music_revamped_show icon)"; done; done'
+  local script="for MUSIC_REVAMPED_S_auto_hide in 1 0; do for MUSIC_REVAMPED_S_status in playing paused stopped unknown; do printf \"[%s]\" \"\$(music_revamped_show icon)\"; done; done"
 
   # Act
   lib_run music 'MUSIC_REVAMPED_S_unknown_icon="?"; '"${script}"
@@ -109,7 +108,7 @@ status_of() {
 
 @test "music - the bar's width comes from its setting, junk means ten cells and a huge width is capped" {
   # Arrange
-  local script='MUSIC_REVAMPED_S_duration=100 MUSIC_REVAMPED_S_position=50 MUSIC_REVAMPED_S_progress_full="#" MUSIC_REVAMPED_S_progress_empty="-"; for MUSIC_REVAMPED_S_progress_width in 4 wide 008 5000; do bar=$(music_revamped_show progress); printf "%s " "${#bar}"; done'
+  local script="MUSIC_REVAMPED_S_duration=100 MUSIC_REVAMPED_S_position=50 MUSIC_REVAMPED_S_progress_full=\"#\" MUSIC_REVAMPED_S_progress_empty=\"-\"; for MUSIC_REVAMPED_S_progress_width in 4 wide 008 5000; do bar=\$(music_revamped_show progress); printf \"%s \" \"\${#bar}\"; done"
 
   # Act
   lib_run music "${script}"
@@ -263,7 +262,7 @@ status_of() {
 
 @test "music - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(music_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if music_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(music_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if music_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run music "${script}"
