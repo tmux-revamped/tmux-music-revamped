@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1](https://github.com/tmux-revamped/tmux-music-revamped/compare/v3.1.0...v3.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([6916a13](https://github.com/tmux-revamped/tmux-music-revamped/commit/6916a13d8892001e6465139d082efa25b69e3152))
+
 # [3.1.0](https://github.com/tmux-revamped/tmux-music-revamped/compare/v3.0.0...v3.1.0) (2026-11-19)
 
 
