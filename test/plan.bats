@@ -101,6 +101,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   local tool
   tool=$(tool_path)
   option menu_key off
+  var @revamped_breakpoints off
   var status-right '#{music_icon} #{music} #{music_progress} #{music_time}'
   var status-left '#{music_status}/#{music_title}/#{music_artist} #S'
 
@@ -117,6 +118,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   # Arrange
   option menu_key off
   option render options
+  var @revamped_breakpoints off
   var status-right '#{music_icon} #{music} | #{music_time}'
 
   # Act
@@ -125,6 +127,37 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@music_revamped_out_icon} #{E:@music_revamped_out_now} | #{E:@music_revamped_out_time}" ]]
   [[ "${lines[1]}" == "set-option -gq @music_revamped_published now icon time" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option menu_key off
+  var status-right '#{music} #{music_title} #{music_progress}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status now) #{?#{e|>=:#{client_width},200},#(${tool} status title),#{?#{e|>=:#{client_width},120},#(${tool} status title),}} #{?#{e|>=:#{client_width},200},#(${tool} status progress),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @music_revamped_published now title progress" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option menu_key off
+  option render options
+  option medium all
+  option compact progress
+  var @revamped_breakpoints '80 100'
+  var status-right '#{music}#{music_progress}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@music_revamped_out_now},#{?#{e|>=:#{client_width},80},#{E:@music_revamped_out_now},}}#{E:@music_revamped_out_progress}" ]]
 }
 
 @test "plan - a status line already rewritten is left as it is, and its metrics stay recorded" {

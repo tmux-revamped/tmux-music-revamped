@@ -21,8 +21,10 @@ progress_width	10
 progress_full	█
 progress_empty	░
 time_format	%s/%s
-render	jobs'
-MUSIC_REVAMPED_NAMES='menu_key playpause_key next_key prev_key interval format max_len before after auto_hide playing_icon paused_icon stopped_icon unknown_icon progress_width progress_full progress_empty time_format render'
+render	jobs
+medium	now icon status title artist time
+compact	now icon status'
+MUSIC_REVAMPED_NAMES='menu_key playpause_key next_key prev_key interval format max_len before after auto_hide playing_icon paused_icon stopped_icon unknown_icon progress_width progress_full progress_empty time_format render medium compact'
 MUSIC_REVAMPED_CARRIED='interval format max_len before after auto_hide playing_icon paused_icon stopped_icon unknown_icon progress_width progress_full progress_empty time_format render'
 MUSIC_REVAMPED_LIVE='status status_ts status_lock status_lock_ts title artist position duration published'
 MUSIC_REVAMPED_S_menu_key='M-m'
@@ -44,6 +46,9 @@ MUSIC_REVAMPED_S_progress_full='█'
 MUSIC_REVAMPED_S_progress_empty='░'
 MUSIC_REVAMPED_S_time_format='%s/%s'
 MUSIC_REVAMPED_S_render='jobs'
+MUSIC_REVAMPED_S_medium='now icon status title artist time'
+MUSIC_REVAMPED_S_compact='now icon status'
+MUSIC_REVAMPED_S_breakpoints=''
 MUSIC_REVAMPED_S_status=''
 MUSIC_REVAMPED_S_status_ts=''
 MUSIC_REVAMPED_S_status_lock=''
@@ -81,6 +86,7 @@ MUSIC_REVAMPED_BAR=''
 MUSIC_REVAMPED_CLOCK=''
 MUSIC_REVAMPED_WHOLE=0
 REVAMPED_CACHE_PREFIX=music_revamped
+MUSIC_REVAMPED_PLACEHOLDERS='music_icon=icon music_status=status music_title=title music_artist=artist music_progress=progress music_time=time music=now'
 MUSIC_REVAMPED_KINDS='interval	number
 max_len	number
 progress_width	number 0 200

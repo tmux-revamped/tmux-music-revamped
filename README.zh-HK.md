@@ -155,11 +155,23 @@ set -g status-left '#{music_icon} #{music} '
 | 選項 | 預設值 | 意思 |
 | :----- | :------- | :----- |
 | `@music_revamped_render` | `jobs` | `jobs` 將每個佔位符變成 `#()` 呼叫；`options` 將它變成讀取 tmux 選項 |
+| `@music_revamped_medium` | `now icon status title artist time` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@music_revamped_compact` | `now icon status` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（列數），整個系列共用；`off` 保持完整形式 |
 
 在 `jobs` 模式下，tmux 每次重繪狀態列都會執行腳本。在 `options` 模式下，每個佔位符變成 `#{E:@music_revamped_out_title}` 這類讀取，每部伺服器只有一個背景程序，以一次 tmux 呼叫寫入狀態列用到的所有值。按下控制鍵會即時發佈新狀態。
 
 ```tmux
 set -g @music_revamped_render 'options'
+```
+
+### 狀態列寬度
+
+較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@music_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@music_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。名稱是 `status` 接受的名稱，例如 `#{music}` 對應 `now`。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @music_revamped_compact 'now'
 ```
 
 ### 內部狀態

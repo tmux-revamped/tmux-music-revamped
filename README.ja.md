@@ -155,11 +155,23 @@ set -g status-left '#{music_icon} #{music} '
 | オプション | 既定値 | 意味 |
 | :----------- | :------- | :----- |
 | `@music_revamped_render` | `jobs` | `jobs` は各プレースホルダーを `#()` の呼び出しに、`options` は tmux オプションの読み取りに置き換えます |
+| `@music_revamped_medium` | `now icon status title artist time` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@music_revamped_compact` | `now icon status` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 
 `jobs` モードでは、tmux はステータスを再描画するたびにスクリプトを実行します。`options` モードでは、各プレースホルダーが `#{E:@music_revamped_out_title}` のような読み取りになり、サーバーごとに 1 つのバックグラウンドプロセスが、ステータスラインで使うすべての値を 1 回の tmux 呼び出しで書き込みます。操作キーを押すと、新しい状態をすぐに反映します。
 
 ```tmux
 set -g @music_revamped_render 'options'
+```
+
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@music_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@music_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。名前は`status`が受け付けるもので、`#{music}`なら`now`です。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @music_revamped_compact 'now'
 ```
 
 ### 内部状態

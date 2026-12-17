@@ -24,13 +24,13 @@ _music_revamped() {
     _music_revamped_reply -W "jobs options" -- "${cur}" || :
     return
     ;;
-  --menu-key | --playpause-key | --next-key | --prev-key | --interval | --format | --max-len | --before | --after | --playing-icon | --paused-icon | --stopped-icon | --unknown-icon | --progress-width | --progress-full | --progress-empty | --time-format)
+  --menu-key | --playpause-key | --next-key | --prev-key | --interval | --format | --max-len | --before | --after | --playing-icon | --paused-icon | --stopped-icon | --unknown-icon | --progress-width | --progress-full | --progress-empty | --time-format | --medium | --compact)
     return
     ;;
   *) ;;
   esac
 
-  _music_revamped_reply -W "apply list status refresh play-pause next prev daemon doctor version help --json --theme --menu-key --playpause-key --next-key --prev-key --interval --format --max-len --before --after --auto-hide --playing-icon --paused-icon --stopped-icon --unknown-icon --progress-width --progress-full --progress-empty --time-format --render" -- "${cur}" || :
+  _music_revamped_reply -W "apply list status refresh play-pause next prev daemon doctor version help --json --theme --menu-key --playpause-key --next-key --prev-key --interval --format --max-len --before --after --auto-hide --playing-icon --paused-icon --stopped-icon --unknown-icon --progress-width --progress-full --progress-empty --time-format --render --medium --compact" -- "${cur}" || :
 }
 
 complete -F _music_revamped music-revamped

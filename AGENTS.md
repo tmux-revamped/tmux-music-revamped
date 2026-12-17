@@ -31,6 +31,7 @@ Guidance for anyone, human or agent, changing tmux-music-revamped. What it is an
 
 - `apply` reads every setting and the stored reading with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends every binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone, so one invalid key leaves the others bound and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path quoted for a shell and every `#` and `%` doubled, since tmux reads the status line both as a format and as a time format. In `options` mode it becomes `#{E:@music_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A string already rewritten is not written again, and the names it uses stay in `@music_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@music_revamped_medium` or `@music_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. Both lists use the names `status` takes, and `MUSIC_REVAMPED_PLACEHOLDERS` maps each placeholder to its name. The defaults keep the track, its icon and its status at every width, and the title, the artist and the time at the medium one.
 - `status` makes one tmux read and one `date` call, and prints the stored reading at once. Only when that reading is older than `@music_revamped_interval`, and no reading is under way, does it start one in the background through the shared cache module.
 - The daemon is the shared ticker: it claims `@music_revamped_ticker_pid`, reads the player and publishes every name in `@music_revamped_published` in one tmux call per tick, sleeps for the interval, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
 - `M-m` opens the playback menu, bound to `display-menu` itself, with `p`, `n` and `b` on its items; the three control keys are opt-in. A key set to `off` binds nothing. Only the default key is skipped when someone else holds it, and `doctor` names it; a key the person names is bound whoever holds it.
@@ -53,4 +54,6 @@ Guidance for anyone, human or agent, changing tmux-music-revamped. What it is an
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-17, none.
+As of 2026-12-17:
+
+- No screen records the medium and compact forms a narrower client draws yet.

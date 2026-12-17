@@ -155,11 +155,23 @@ Every option is also a command option with dashes, such as `--max-len 25`, and a
 | Option | Default | Meaning |
 | :------- | :-------- | :-------- |
 | `@music_revamped_render` | `jobs` | `jobs` turns each placeholder into a `#()` call; `options` turns it into a read of a tmux option |
+| `@music_revamped_medium` | `now icon status title artist time` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@music_revamped_compact` | `now icon status` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 
 In `jobs` mode, tmux runs the script on every status redraw. In `options` mode, each placeholder becomes a read such as `#{E:@music_revamped_out_title}`, and one background process per server writes every value the status line uses in a single tmux call. A control key publishes the new state at once.
 
 ```tmux
 set -g @music_revamped_render 'options'
+```
+
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@music_revamped_medium` names; below the lower one, only those `@music_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The names are the ones `status` takes, such as `now` for `#{music}`.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @music_revamped_compact 'now'
 ```
 
 ### Internal state

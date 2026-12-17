@@ -38,6 +38,8 @@ _music_revamped() {
     '--progress-empty[the bar'\''s empty cell]:value:' \
     '--time-format[printf format for the times]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '1:command:->command'
 
   if [[ "${state}" == command ]]; then

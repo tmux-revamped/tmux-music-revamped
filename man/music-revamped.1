@@ -182,6 +182,15 @@ The printf format for elapsed and total time. The default is %s/%s.
 .B @music_revamped_render
 jobs turns each placeholder into a call the status line runs. options turns it into a read of a tmux option that the daemon fills, so a status refresh starts no process. The default is jobs.
 .TP
+.B @music_revamped_medium
+The placeholders, named as status names them and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is now icon status title artist time.
+.TP
+.B @music_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is now icon status.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
+.TP
 .B @revamped_theme
 The theme of every tmux-revamped tool, when nothing else sets one. The default
 is

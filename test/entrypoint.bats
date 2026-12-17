@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the menu on M-m and turns each placeholder into its job" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{music_icon} #{music} | #{music_time} end'
 
   # Act
@@ -39,6 +40,28 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/music-revamped' status icon) #('${ROOT}/bin/music-revamped' status now) | #('${ROOT}/bin/music-revamped' status time) end" ]]
   wait_for host_shows "> So #S What - Miles Davis | 0:30/1:00 end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g @music_revamped_progress_full '='
+  tmux set-option -g @music_revamped_progress_empty '-'
+  tmux set-option -g status-right '[#{music_icon}][#{music_time}][#{music_progress}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[>][0:30/1:00][=====-----]' 150 '[>][0:30/1:00][]' 90 '[>][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -129,6 +152,7 @@ everything() {
     *) tmux set-option -g "@music_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @music_revamped_render options
   tmux set-option -g status-right '#{music} end'
 
@@ -139,7 +163,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@music_revamped_out_now} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@music_revamped_out_now},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
