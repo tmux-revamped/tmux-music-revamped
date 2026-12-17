@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-music-revamped</h1>
 
-# tmux-music-revamped
+<div align="center">
 
 <strong>Now playing in your tmux status bar, without ever blocking the status render.</strong>
 
@@ -40,7 +40,7 @@ So What - Miles Davis
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor |
 | a player | one of four | `nowplaying-cli` on macOS, `playerctl`, `cmus-remote`, or Spotify through `osascript` on macOS |
 | gum | optional | the menu, tables and colours of `music-revamped`; without it every command prints plain text |
@@ -78,7 +78,7 @@ The plugin shows the current track, its play state, a progress bar and the elaps
 A menu on `prefix + M-m` plays, pauses and skips tracks.
 
 | Backend | Platform | Reads | Controls |
-|:--------|:---------|:-----:|:--------:|
+| :-------- | :--------- | :-----: | :--------: |
 | `nowplaying-cli` | macOS | Yes | No |
 | `playerctl` | Linux | Yes | Yes |
 | `cmus-remote` | Linux and macOS | Yes | Yes |
@@ -92,7 +92,7 @@ set -g status-left '#{music_icon} #{music} '
 ```
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{music}` | Title and artist, such as `Song - Band` |
 | `#{music_icon}` | An icon for playing, paused or stopped |
 | `#{music_status}` | `playing`, `paused`, `stopped` or `unknown` |
@@ -104,7 +104,7 @@ set -g status-left '#{music_icon} #{music} '
 When no player is found, every placeholder renders empty. [`examples/status-left.tmux.conf`](examples/status-left.tmux.conf) holds a complete example.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `music-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `music-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `music-revamped status NAME` | Prints one placeholder, `now`, `icon`, `status`, `title`, `artist`, `progress` or `time`; the status line runs it |
@@ -125,7 +125,7 @@ Every option is also a command option with dashes, such as `--max-len 25`, and a
 ### Display options
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@music_revamped_interval` | `5` | Seconds a reading stays fresh before the player is queried again |
 | `@music_revamped_format` | `%s - %s` | `printf` format for title and artist in `#{music}` |
 | `@music_revamped_max_len` | `0` | Cut title and artist in `#{music}` to this many characters and add `...`; `0` keeps them whole |
@@ -144,7 +144,7 @@ Every option is also a command option with dashes, such as `--max-len 25`, and a
 ### Key options
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@music_revamped_menu_key` | `M-m` | Prefix key that opens the playback menu; `off` unbinds it |
 | `@music_revamped_playpause_key` | empty | Prefix key that toggles play and pause |
 | `@music_revamped_next_key` | empty | Prefix key that skips to the next track |
@@ -153,7 +153,7 @@ Every option is also a command option with dashes, such as `--max-len 25`, and a
 ### Render mode
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@music_revamped_render` | `jobs` | `jobs` turns each placeholder into a `#()` call; `options` turns it into a read of a tmux option |
 
 In `jobs` mode, tmux runs the script on every status redraw. In `options` mode, each placeholder becomes a read such as `#{E:@music_revamped_out_title}`, and one background process per server writes every value the status line uses in a single tmux call. A control key publishes the new state at once.
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@music_revamped_published` | Space-separated metrics the status line uses, written at load so `options` mode publishes only those |
 | `@music_revamped_out_<metric>` | The rendered value of each published metric in `options` mode |
 | `@music_revamped_ticker_pid` | The process id of the background process that owns publishing |
@@ -175,7 +175,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-m` | Playback menu: `p` play or pause, `n` next, `b` previous | Bound |
 | `@music_revamped_playpause_key` | Play or pause | Unbound |
 | `@music_revamped_next_key` | Next track | Unbound |
@@ -257,19 +257,19 @@ The recordings run the real plugin and tmux. A small script stands in for the pl
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -296,7 +296,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

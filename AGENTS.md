@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-music-revamped. What it is an
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`music-revamped.tmux`](music-revamped.tmux) | The entry point TPM runs: it runs `bin/music-revamped apply` |
 | [`bin/music-revamped`](bin/music-revamped) | The command: `apply`, `list`, `status`, `refresh`, `play-pause`, `next`, `prev`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `refresh`, the controls and `daemon` run without loading the interface modules |
 | [`lib/music.sh`](lib/music.sh) | Reading the settings and the stored reading, the four player readers, the refresh, the placeholders, the publisher's tick, the controls and the bindings |

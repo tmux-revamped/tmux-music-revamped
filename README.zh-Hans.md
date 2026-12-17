@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-music-revamped</h1>
 
-# tmux-music-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏显示正在播放的曲目，从不阻塞状态栏渲染。</strong>
 
@@ -40,7 +40,7 @@ So What - Miles Davis
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更高 | 家族的最低版本 |
 | 播放器 | 四种之一 | macOS 上的 `nowplaying-cli`、`playerctl`、`cmus-remote`，或 macOS 上通过 `osascript` 控制的 Spotify |
 | gum | 可选 | `music-revamped` 的菜单、表格和颜色；没有它，所有命令都输出纯文本 |
@@ -78,7 +78,7 @@ run-shell ~/.tmux/plugins/tmux-music-revamped/music-revamped.tmux
 `prefix + M-m` 打开的菜单可以播放、暂停和切换曲目。
 
 | 后端 | 平台 | 读取 | 控制 |
-|:-----|:-----|:----:|:----:|
+| :----- | :----- | :----: | :----: |
 | `nowplaying-cli` | macOS | Yes | No |
 | `playerctl` | Linux | Yes | Yes |
 | `cmus-remote` | Linux 和 macOS | Yes | Yes |
@@ -92,7 +92,7 @@ set -g status-left '#{music_icon} #{music} '
 ```
 
 | 占位符 | 输出 |
-|:-------|:-----|
+| :------- | :----- |
 | `#{music}` | 标题和艺术家，例如 `Song - Band` |
 | `#{music_icon}` | 表示播放、暂停或停止的图标 |
 | `#{music_status}` | `playing`、`paused`、`stopped` 或 `unknown` |
@@ -104,7 +104,7 @@ set -g status-left '#{music_icon} #{music} '
 找不到播放器时，所有占位符都显示为空。完整示例见 [`examples/status-left.tmux.conf`](examples/status-left.tmux.conf)。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `music-revamped apply` | 立即绑定按键并替换占位符；插件加载时入口点会运行它 |
 | `music-revamped list` | 打印 `apply` 会发送的每条命令，不做任何修改；`--json` 输出一个对象 |
 | `music-revamped status NAME` | 打印一个占位符：`now`、`icon`、`status`、`title`、`artist`、`progress` 或 `time`；状态栏会运行它 |
@@ -125,7 +125,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 显示选项
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@music_revamped_interval` | `5` | 读取结果保持有效的秒数，过期后重新查询播放器 |
 | `@music_revamped_format` | `%s - %s` | `#{music}` 中标题和艺术家的 `printf` 格式 |
 | `@music_revamped_max_len` | `0` | 把 `#{music}` 中的标题和艺术家截断到该字符数并加上 `...`；`0` 表示不截断 |
@@ -144,7 +144,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 按键选项
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@music_revamped_menu_key` | `M-m` | 打开播放菜单的 prefix 按键；设为 `off` 则取消绑定 |
 | `@music_revamped_playpause_key` | 空 | 切换播放和暂停的 prefix 按键 |
 | `@music_revamped_next_key` | 空 | 跳到下一首的 prefix 按键 |
@@ -153,7 +153,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 渲染模式
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@music_revamped_render` | `jobs` | `jobs` 把每个占位符变成 `#()` 调用；`options` 把它变成对 tmux 选项的读取 |
 
 在 `jobs` 模式下，tmux 每次重绘状态栏都会运行脚本。在 `options` 模式下，每个占位符变成 `#{E:@music_revamped_out_title}` 这样的读取，每个服务器只有一个后台进程，用一次 tmux 调用写入状态栏用到的所有值。按下控制键会立即发布新状态。
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 以下选项由插件自己写入，请勿设置。
 
 | 选项 | 保存内容 |
-|:-----|:---------|
+| :----- | :--------- |
 | `@music_revamped_published` | 状态栏用到的指标，以空格分隔，加载时写入，`options` 模式只发布这些指标 |
 | `@music_revamped_out_<metric>` | `options` 模式下每个已发布指标的渲染结果 |
 | `@music_revamped_ticker_pid` | 负责发布的后台进程的进程 ID |
@@ -175,7 +175,7 @@ set -g @music_revamped_render 'options'
 ## 按键绑定
 
 | 按键 | 操作 | 默认 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-m` | 播放菜单：`p` 播放或暂停，`n` 下一首，`b` 上一首 | 已绑定 |
 | `@music_revamped_playpause_key` | 播放或暂停 | 未绑定 |
 | `@music_revamped_next_key` | 下一首 | 未绑定 |
@@ -257,19 +257,19 @@ set -g @music_revamped_prev_key 'M-b'
 插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
 | `make test` | 在系统 `sh` 下运行 bats 测试 |
@@ -296,7 +296,7 @@ set -g @music_revamped_prev_key 'M-b'
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

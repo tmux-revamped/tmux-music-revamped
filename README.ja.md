@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-music-revamped</h1>
 
-# tmux-music-revamped
+<div align="center">
 
 <strong>再生中の曲をステータスバーに表示し、ステータスの描画を止めません。</strong>
 
@@ -40,7 +40,7 @@ So What - Miles Davis
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン |
 | プレーヤー | 4 種類のいずれか | macOS の `nowplaying-cli`、`playerctl`、`cmus-remote`、または macOS で `osascript` 経由の Spotify |
 | gum | 任意 | `music-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -78,7 +78,7 @@ run-shell ~/.tmux/plugins/tmux-music-revamped/music-revamped.tmux
 `prefix + M-m` のメニューから、再生、一時停止、曲の送りと戻しができます。
 
 | バックエンド | プラットフォーム | 読み取り | 操作 |
-|:-------------|:-----------------|:--------:|:----:|
+| :------------- | :----------------- | :--------: | :----: |
 | `nowplaying-cli` | macOS | Yes | No |
 | `playerctl` | Linux | Yes | Yes |
 | `cmus-remote` | Linux と macOS | Yes | Yes |
@@ -92,7 +92,7 @@ set -g status-left '#{music_icon} #{music} '
 ```
 
 | プレースホルダー | 出力 |
-|:-----------------|:-----|
+| :----------------- | :----- |
 | `#{music}` | 曲名とアーティスト。例：`Song - Band` |
 | `#{music_icon}` | 再生中、一時停止、停止を表すアイコン |
 | `#{music_status}` | `playing`、`paused`、`stopped`、`unknown` のいずれか |
@@ -104,7 +104,7 @@ set -g status-left '#{music_icon} #{music} '
 プレーヤーが見つからないときは、すべてのプレースホルダーが空になります。完全な例は [`examples/status-left.tmux.conf`](examples/status-left.tmux.conf) にあります。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `music-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `music-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `music-revamped status NAME` | プレースホルダーを 1 つ出力します。`now`、`icon`、`status`、`title`、`artist`、`progress`、`time` のいずれかで、ステータスラインが実行します |
@@ -125,7 +125,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 表示のオプション
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@music_revamped_interval` | `5` | プレーヤーに再び問い合わせるまで、読み取った値を新しいとみなす秒数 |
 | `@music_revamped_format` | `%s - %s` | `#{music}` の曲名とアーティストの `printf` 形式 |
 | `@music_revamped_max_len` | `0` | `#{music}` の曲名とアーティストをこの文字数で切り、`...` を付けます。`0` なら切りません |
@@ -144,7 +144,7 @@ set -g status-left '#{music_icon} #{music} '
 ### キーのオプション
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@music_revamped_menu_key` | `M-m` | 再生メニューを開く prefix キー。`off` で割り当てを解除します |
 | `@music_revamped_playpause_key` | 空 | 再生と一時停止を切り替える prefix キー |
 | `@music_revamped_next_key` | 空 | 次の曲に進む prefix キー |
@@ -153,7 +153,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 描画モード
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@music_revamped_render` | `jobs` | `jobs` は各プレースホルダーを `#()` の呼び出しに、`options` は tmux オプションの読み取りに置き換えます |
 
 `jobs` モードでは、tmux はステータスを再描画するたびにスクリプトを実行します。`options` モードでは、各プレースホルダーが `#{E:@music_revamped_out_title}` のような読み取りになり、サーバーごとに 1 つのバックグラウンドプロセスが、ステータスラインで使うすべての値を 1 回の tmux 呼び出しで書き込みます。操作キーを押すと、新しい状態をすぐに反映します。
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 以下のオプションはプラグイン自身が書き込みます。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-----------|:-------------|
+| :----------- | :------------- |
 | `@music_revamped_published` | ステータスラインで使う項目をスペースで区切った一覧。読み込み時に書き込み、`options` モードではこの項目だけを反映します |
 | `@music_revamped_out_<metric>` | `options` モードで反映する各項目の描画結果 |
 | `@music_revamped_ticker_pid` | 反映を担当するバックグラウンドプロセスのプロセス ID |
@@ -175,7 +175,7 @@ set -g @music_revamped_render 'options'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-m` | 再生メニュー：`p` 再生または一時停止、`n` 次の曲、`b` 前の曲 | 割り当て済み |
 | `@music_revamped_playpause_key` | 再生または一時停止 | 未割り当て |
 | `@music_revamped_next_key` | 次の曲 | 未割り当て |
@@ -257,19 +257,19 @@ set -g @music_revamped_prev_key 'M-b'
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -296,7 +296,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

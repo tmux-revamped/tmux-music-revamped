@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-music-revamped</h1>
 
-# tmux-music-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示正在播放的歌曲，從不阻塞狀態列的繪製。</strong>
 
@@ -40,7 +40,7 @@ So What - Miles Davis
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 家族的最低版本 |
 | 播放器 | 四種之一 | macOS 上的 `nowplaying-cli`、`playerctl`、`cmus-remote`，或 macOS 上透過 `osascript` 控制的 Spotify |
 | gum | 可選 | `music-revamped` 的選單、表格及顏色；沒有它，所有命令都輸出純文字 |
@@ -78,7 +78,7 @@ run-shell ~/.tmux/plugins/tmux-music-revamped/music-revamped.tmux
 `prefix + M-m` 開啟的選單可以播放、暫停和切換歌曲。
 
 | 後端 | 平台 | 讀取 | 控制 |
-|:-----|:-----|:----:|:----:|
+| :----- | :----- | :----: | :----: |
 | `nowplaying-cli` | macOS | Yes | No |
 | `playerctl` | Linux | Yes | Yes |
 | `cmus-remote` | Linux 和 macOS | Yes | Yes |
@@ -92,7 +92,7 @@ set -g status-left '#{music_icon} #{music} '
 ```
 
 | 佔位符 | 輸出 |
-|:-------|:-----|
+| :------- | :----- |
 | `#{music}` | 歌名和歌手，例如 `Song - Band` |
 | `#{music_icon}` | 代表播放、暫停或停止的圖示 |
 | `#{music_status}` | `playing`、`paused`、`stopped` 或 `unknown` |
@@ -104,7 +104,7 @@ set -g status-left '#{music_icon} #{music} '
 找不到播放器時，所有佔位符都顯示為空。完整例子見 [`examples/status-left.tmux.conf`](examples/status-left.tmux.conf)。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `music-revamped apply` | 立即綁定按鍵並替換佔位符；插件載入時入口點會執行它 |
 | `music-revamped list` | 列印 `apply` 會傳送的每條命令，不作任何修改；`--json` 輸出一個物件 |
 | `music-revamped status NAME` | 列印一個佔位符：`now`、`icon`、`status`、`title`、`artist`、`progress` 或 `time`；狀態列會執行它 |
@@ -125,7 +125,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 顯示選項
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@music_revamped_interval` | `5` | 讀取結果保持有效的秒數，過期後重新查詢播放器 |
 | `@music_revamped_format` | `%s - %s` | `#{music}` 中歌名和歌手的 `printf` 格式 |
 | `@music_revamped_max_len` | `0` | 將 `#{music}` 中的歌名和歌手截短至此字元數並加上 `...`；`0` 表示不截短 |
@@ -144,7 +144,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 按鍵選項
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@music_revamped_menu_key` | `M-m` | 開啟播放選單的 prefix 按鍵；設為 `off` 即取消綁定 |
 | `@music_revamped_playpause_key` | 空 | 切換播放和暫停的 prefix 按鍵 |
 | `@music_revamped_next_key` | 空 | 跳到下一首的 prefix 按鍵 |
@@ -153,7 +153,7 @@ set -g status-left '#{music_icon} #{music} '
 ### 繪製模式
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@music_revamped_render` | `jobs` | `jobs` 將每個佔位符變成 `#()` 呼叫；`options` 將它變成讀取 tmux 選項 |
 
 在 `jobs` 模式下，tmux 每次重繪狀態列都會執行腳本。在 `options` 模式下，每個佔位符變成 `#{E:@music_revamped_out_title}` 這類讀取，每部伺服器只有一個背景程序，以一次 tmux 呼叫寫入狀態列用到的所有值。按下控制鍵會即時發佈新狀態。
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 以下選項由插件自行寫入，請勿設定。
 
 | 選項 | 存放內容 |
-|:-----|:---------|
+| :----- | :--------- |
 | `@music_revamped_published` | 狀態列用到的指標，以空格分隔，載入時寫入，`options` 模式只發佈這些指標 |
 | `@music_revamped_out_<metric>` | `options` 模式下每個已發佈指標的繪製結果 |
 | `@music_revamped_ticker_pid` | 負責發佈的背景程序的程序 ID |
@@ -175,7 +175,7 @@ set -g @music_revamped_render 'options'
 ## 按鍵綁定
 
 | 按鍵 | 動作 | 預設 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-m` | 播放選單：`p` 播放或暫停，`n` 下一首，`b` 上一首 | 已綁定 |
 | `@music_revamped_playpause_key` | 播放或暫停 | 未綁定 |
 | `@music_revamped_next_key` | 下一首 | 未綁定 |
@@ -257,19 +257,19 @@ set -g @music_revamped_prev_key 'M-b'
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -296,7 +296,7 @@ set -g @music_revamped_prev_key 'M-b'
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |
