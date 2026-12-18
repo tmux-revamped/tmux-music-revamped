@@ -4,8 +4,10 @@ music-revamped - now playing in the status bar
 usage:
   music-revamped apply          bind the keys and fill the placeholders
   music-revamped list           print what apply would send to tmux
-  music-revamped status NAME    print one placeholder: now, icon, status,
-                                title, artist, progress or time
+  music-revamped status NAME [FORM]
+                                print one placeholder, in its medium or
+                                compact FORM when one is given: now, icon,
+                                status, title, artist, progress or time
   music-revamped refresh        read the player now for the status line
   music-revamped play-pause     play or pause
   music-revamped next           skip to the next track

@@ -6,6 +6,7 @@ source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
 bats_require_minimum_version 1.5.0
 
 loaded_with_status() {
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{music_icon} #{music} end'
   load_plugin
   wait_for host_shows "> So #S What - Miles Davis end"
@@ -100,6 +101,7 @@ loaded_with_status() {
   # Arrange
   setting render options
   setting next_key F6
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @music_revamped_interval 3600
   tmux set-option -g status-right '#{music_icon} #{music} end'
   load_plugin

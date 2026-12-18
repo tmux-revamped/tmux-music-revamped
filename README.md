@@ -107,7 +107,7 @@ When no player is found, every placeholder renders empty. [`examples/status-left
 | :-------- | :------------- |
 | `music-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `music-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `music-revamped status NAME` | Prints one placeholder, `now`, `icon`, `status`, `title`, `artist`, `progress` or `time`; the status line runs it |
+| `music-revamped status NAME [FORM]` | Prints one placeholder, `now`, `icon`, `status`, `title`, `artist`, `progress` or `time`, in its `medium` or `compact` form when one is given; the status line runs it |
 | `music-revamped refresh` | Reads the player now and says what is playing |
 | `music-revamped play-pause` | Plays or pauses |
 | `music-revamped next` | Skips to the next track |
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@music_revamped_medium` names; below the lower one, only those `@music_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The names are the ones `status` takes, such as `now` for `#{music}`.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form `now` drops the artist, the title and the artist are cut to half of `max_len`, the progress bar to half its width and the time to the elapsed part; in the compact form `now`, the title and the artist are cut to 12 characters and end in `...`, the progress bar to 5 cells and the time to the elapsed minutes and seconds. The icon and the status draw the same at every width. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@music_revamped_medium` names; below the lower one, only those `@music_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The names are the ones `status` takes, such as `now` for `#{music}`.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

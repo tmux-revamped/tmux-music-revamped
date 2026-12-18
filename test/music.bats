@@ -140,6 +140,112 @@ status_of() {
   [[ "${output}" == "0:09 of 60:00" ]]
 }
 
+@test "music - the medium track is the title alone, cut as the full one is" {
+  # Arrange
+  local given='MUSIC_REVAMPED_FORM=medium MUSIC_REVAMPED_S_title="Blue Train" MUSIC_REVAMPED_S_artist="John Coltrane" MUSIC_REVAMPED_S_max_len=8 MUSIC_REVAMPED_S_before="[" MUSIC_REVAMPED_S_after="]"'
+
+  # Act
+  shown "${given}" now
+
+  # Assert
+  [[ "${output}" == "[Blue Tra...]" ]]
+}
+
+@test "music - the compact track cuts the title and the artist to twelve characters, by characters and before the hashes are doubled" {
+  # Arrange
+  local given='MUSIC_REVAMPED_FORM=compact MUSIC_REVAMPED_S_title="Größe é okay and more" MUSIC_REVAMPED_S_artist="##############" MUSIC_REVAMPED_S_max_len=0 MUSIC_REVAMPED_S_before="[" MUSIC_REVAMPED_S_after="]"'
+
+  # Act
+  shown "${given}" now
+
+  # Assert
+  [[ "${output}" == "[Größe é okay... - ########################...]" ]]
+}
+
+@test "music - the compact track keeps a short title and artist whole" {
+  # Arrange
+  local given='MUSIC_REVAMPED_FORM=compact MUSIC_REVAMPED_S_title="So What" MUSIC_REVAMPED_S_artist="Miles Davis"'
+
+  # Act
+  shown "${given}" now
+
+  # Assert
+  [[ "${output}" == "So What - Miles Davis" ]]
+}
+
+@test "music - the medium title and artist are cut to half of the limit, never below one, and kept whole with no limit" {
+  # Arrange
+  local script="MUSIC_REVAMPED_FORM=medium MUSIC_REVAMPED_S_title=\"Blue Train\" MUSIC_REVAMPED_S_artist=\"John Coltrane\"; for MUSIC_REVAMPED_S_max_len in 8 1 0 x 008; do printf \"[%s|%s]\" \"\$(music_revamped_show title)\" \"\$(music_revamped_show artist)\"; done"
+
+  # Act
+  lib_run music "${script}"
+
+  # Assert
+  [[ "${output}" == "[Blue...|John...][B...|J...][Blue Train|John Coltrane][Blue Train|John Coltrane][Blue...|John...]" ]]
+}
+
+@test "music - the compact title and artist are cut to twelve characters whatever the limit" {
+  # Arrange
+  local script="MUSIC_REVAMPED_FORM=compact MUSIC_REVAMPED_S_title=\"Blue Train Remastered\" MUSIC_REVAMPED_S_artist=\"John Coltrane Quartet\"; for MUSIC_REVAMPED_S_max_len in 0 4 99; do printf \"[%s|%s]\" \"\$(music_revamped_show title)\" \"\$(music_revamped_show artist)\"; done"
+
+  # Act
+  lib_run music "${script}"
+
+  # Assert
+  [[ "${output}" == "[Blue Train R...|John Coltran...][Blue Train R...|John Coltran...][Blue Train R...|John Coltran...]" ]]
+}
+
+@test "music - the medium bar is half the width, rounded up, and the compact bar is never wider than five cells" {
+  # Arrange
+  local script="MUSIC_REVAMPED_S_duration=100 MUSIC_REVAMPED_S_position=50 MUSIC_REVAMPED_S_progress_full=\"#\" MUSIC_REVAMPED_S_progress_empty=\"-\"; for MUSIC_REVAMPED_FORM in medium compact; do for MUSIC_REVAMPED_S_progress_width in 10 7 3 0; do printf \"[%s]\" \"\$(music_revamped_show progress)\"; done; done"
+
+  # Act
+  lib_run music "${script}"
+
+  # Assert
+  [[ "${output}" == "[##---][##--][#-][][##---][##---][#--][]" ]]
+}
+
+@test "music - the medium and compact time is the elapsed part alone" {
+  # Arrange
+  local script='MUSIC_REVAMPED_S_position=75.4 MUSIC_REVAMPED_S_duration=643 MUSIC_REVAMPED_S_time_format="%s of %s"; for MUSIC_REVAMPED_FORM in medium compact; do music_revamped_show time; done; MUSIC_REVAMPED_S_duration=0; music_revamped_show time; printf "end\n"'
+
+  # Act
+  lib_run music "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "1:15" ]]
+  [[ "${lines[1]}" == "1:15" ]]
+  [[ "${lines[2]}" == "end" ]]
+}
+
+@test "music - the icon and the status draw the same in every form" {
+  # Arrange
+  local script="MUSIC_REVAMPED_S_status=playing; for MUSIC_REVAMPED_FORM in full medium compact; do printf \"[%s|%s]\" \"\$(music_revamped_show icon)\" \"\$(music_revamped_show status)\"; done"
+
+  # Act
+  lib_run music "${script}"
+
+  # Assert
+  [[ "${output}" == "[>|playing][>|playing][>|playing]" ]]
+}
+
+@test "music - a stored reading prints in the form the second word names, and any other word prints the full one" {
+  # Arrange
+  playing playing "Blue Train Remastered" "John Coltrane Quartet" 643 999998
+  option max_len 20
+  status_of "now compact"
+  [[ "${output}" == "Blue Train R... - John Coltran..." ]]
+  status_of "now medium"
+  [[ "${output}" == "Blue Train Remastere..." ]]
+
+  # Act
+  status_of "now bogus"
+
+  # Assert
+  [[ "${output}" == "Blue Train Remastere... - John Coltrane Quarte..." ]]
+}
+
 @test "music - a fresh reading is printed with one tmux read and no write" {
   # Arrange
   playing playing "Blue Train" "John Coltrane" 643 999998
@@ -238,7 +344,7 @@ status_of() {
   holds out_now "50%% ##1 - Miles"
   holds out_icon ">"
   holds out_time "0:30/1:00"
-  run sent 'set-option -gq @music_revamped_out_now .* ; set-option -gq @music_revamped_out_icon > ; set-option -gq @music_revamped_out_time 0:30/1:00 ; refresh-client -S -t client-a'
+  run sent 'set-option -gq @music_revamped_out_now .* ; set-option -gq @music_revamped_out_now_medium .* ; set-option -gq @music_revamped_out_now_compact .* ; set-option -gq @music_revamped_out_icon > ; set-option -gq @music_revamped_out_time 0:30/1:00 ; set-option -gq @music_revamped_out_time_medium 0:30 ; set-option -gq @music_revamped_out_time_compact 0:30 ; refresh-client -S -t client-a'
   [[ "${output}" == "1" ]]
 }
 

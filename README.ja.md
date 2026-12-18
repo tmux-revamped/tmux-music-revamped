@@ -107,7 +107,7 @@ set -g status-left '#{music_icon} #{music} '
 | :-------- | :------------- |
 | `music-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `music-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
-| `music-revamped status NAME` | プレースホルダーを 1 つ出力します。`now`、`icon`、`status`、`title`、`artist`、`progress`、`time` のいずれかで、ステータスラインが実行します |
+| `music-revamped status NAME [FORM]` | プレースホルダーを 1 つ出力します。`now`、`icon`、`status`、`title`、`artist`、`progress`、`time` のいずれかで、`medium`または`compact`を付けるとその形で出力します。ステータスラインが実行します |
 | `music-revamped refresh` | プレーヤーを今すぐ読み、再生中の内容を表示します |
 | `music-revamped play-pause` | 再生または一時停止します |
 | `music-revamped next` | 次の曲に進みます |
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@music_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@music_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。名前は`status`が受け付けるもので、`#{music}`なら`now`です。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形では`now`がアーティストを省き、タイトルとアーティストを`max_len`の半分に、プログレスバーを幅の半分に、時間を経過分だけに縮め、コンパクトの形では`now`、タイトル、アーティストを12文字で切って`...`で終え、プログレスバーを5マスに、時間を経過の分と秒だけに縮めます。アイコンとステータスはどの幅でも同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@music_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@music_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。名前は`status`が受け付けるもので、`#{music}`なら`now`です。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

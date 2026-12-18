@@ -36,7 +36,7 @@ Bind the keys and replace the status placeholders now. In the options render mod
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored reading: now, icon, status, title, artist, progress or time. The status line runs it, and it starts a reading in the background when the stored one is older than the interval.
+Print one placeholder from the stored reading: now, icon, status, title, artist, progress or time. The status line runs it, and it starts a reading in the background when the stored one is older than the interval. A second argument, medium or compact, prints the placeholder's shorter form. In the medium form now drops the artist, title and artist are cut to half of max_len, the progress bar to half its width and the time to the elapsed part. In the compact form now, title and artist are cut to 12 characters ending in three dots, the bar to 5 cells and the time to the elapsed minutes and seconds. icon and status never change, and any other second argument prints the full form.
 .TP
 .B refresh
 Read the player now, store the reading for the status line, and say what is playing.

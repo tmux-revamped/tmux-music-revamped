@@ -87,6 +87,11 @@ MUSIC_REVAMPED_CLOCK=''
 MUSIC_REVAMPED_WHOLE=0
 REVAMPED_CACHE_PREFIX=music_revamped
 MUSIC_REVAMPED_PLACEHOLDERS='music_icon=icon music_status=status music_title=title music_artist=artist music_progress=progress music_time=time music=now'
+MUSIC_REVAMPED_SHORT='now title artist progress time'
+MUSIC_REVAMPED_FORM=full
+MUSIC_REVAMPED_COMPACT_TEXT=12
+MUSIC_REVAMPED_COMPACT_CELLS=5
+MUSIC_REVAMPED_CAP=0
 MUSIC_REVAMPED_KINDS='interval	number
 max_len	number
 progress_width	number 0 200

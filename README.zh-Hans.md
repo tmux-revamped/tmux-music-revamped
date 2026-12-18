@@ -107,7 +107,7 @@ set -g status-left '#{music_icon} #{music} '
 | :-------- | :------------- |
 | `music-revamped apply` | 立即绑定按键并替换占位符；插件加载时入口点会运行它 |
 | `music-revamped list` | 打印 `apply` 会发送的每条命令，不做任何修改；`--json` 输出一个对象 |
-| `music-revamped status NAME` | 打印一个占位符：`now`、`icon`、`status`、`title`、`artist`、`progress` 或 `time`；状态栏会运行它 |
+| `music-revamped status NAME [FORM]` | 打印一个占位符：`now`、`icon`、`status`、`title`、`artist`、`progress` 或 `time`；给出 `medium` 或 `compact` 时打印其对应形式；状态栏会运行它 |
 | `music-revamped refresh` | 立即读取播放器，并说明正在播放的内容 |
 | `music-revamped play-pause` | 播放或暂停 |
 | `music-revamped next` | 跳到下一首 |
@@ -167,7 +167,7 @@ set -g @music_revamped_render 'options'
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@music_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@music_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。名称是 `status` 接受的名称，例如 `#{music}` 对应 `now`。
+较窄的客户端先绘制更短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式下 `now` 省去艺术家，标题和艺术家截为 `max_len` 的一半，进度条缩为一半宽度，时间只保留已播放部分；紧凑形式下 `now`、标题和艺术家截为 12 个字符并以 `...` 结尾，进度条缩为 5 格，时间只保留已播放的分和秒。图标和状态在任何宽度下都相同。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@music_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@music_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。名称是 `status` 接受的名称，例如 `#{music}` 对应 `now`。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

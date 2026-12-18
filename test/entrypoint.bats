@@ -58,7 +58,24 @@ host_walk() {
   load_plugin
 
   # Act
-  run host_walk 250 '[>][0:30/1:00][=====-----]' 150 '[>][0:30/1:00][]' 90 '[>][][]'
+  run host_walk 250 '[>][0:30/1:00][=====-----]' 150 '[>][0:30][]' 90 '[>][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws each placeholder's full, medium and compact form as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g @music_revamped_max_len 8
+  tmux set-option -g @music_revamped_progress_full '='
+  tmux set-option -g @music_revamped_progress_empty '-'
+  tmux set-option -g @music_revamped_medium all
+  tmux set-option -g @music_revamped_compact all
+  tmux set-option -g status-right '[#{music}][#{music_title}][#{music_progress}][#{music_time}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[So #S Wh... - Miles Da...][So #S Wh...][=====-----][0:30/1:00]' 150 '[So #S Wh...][So #...][==---][0:30]' 90 '[So #S What - Miles Davis][So #S What][==---][0:30]'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
@@ -81,6 +98,7 @@ host_walk() {
 
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-environment -g MUSIC_REVAMPED_FORMAT '%s, by %s'
   tmux set-option -g status-right '#{music} end'
 
@@ -96,6 +114,7 @@ host_walk() {
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/music-revamped.tmux" "${copy}/"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{music} end'
   load_plugin "${copy}"
   wait_for host_shows "So #S What - Miles Davis end"
@@ -168,6 +187,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @music_revamped_render options
   tmux set-option -g status-right $'a\n#{music} \\n\nb'
 

@@ -512,17 +512,43 @@ music_revamped_print() {
   [ -z "$1" ] || printf '%s\n' "$1"
 }
 
+music_revamped_text_cap() {
+  MUSIC_REVAMPED_CAP="${MUSIC_REVAMPED_S_max_len}"
+  case "${MUSIC_REVAMPED_FORM}:$1" in
+  compact:*) MUSIC_REVAMPED_CAP="${MUSIC_REVAMPED_COMPACT_TEXT}" ;;
+  medium:half)
+    case "${MUSIC_REVAMPED_CAP}" in
+    '' | *[!0-9]*) return 0 ;;
+    *) ;;
+    esac
+    music_revamped_whole "${MUSIC_REVAMPED_CAP}"
+    MUSIC_REVAMPED_CAP=$(((MUSIC_REVAMPED_WHOLE + 1) / 2))
+    ;;
+  *) : ;;
+  esac
+}
+
+music_revamped_text() {
+  music_revamped_cut "$1" "${MUSIC_REVAMPED_CAP}"
+  music_revamped_doubled "${MUSIC_REVAMPED_CUT}"
+}
+
 music_revamped_show_now() {
   [ -n "${MUSIC_REVAMPED_S_title}" ] || return 0
-  music_revamped_cut "${MUSIC_REVAMPED_S_title}" "${MUSIC_REVAMPED_S_max_len}"
-  music_revamped_doubled "${MUSIC_REVAMPED_CUT}"
+  music_revamped_text_cap whole
+  music_revamped_text "${MUSIC_REVAMPED_S_title}"
   music_revamped_show_now_text="${MUSIC_REVAMPED_DOUBLED}"
-  if [ -n "${MUSIC_REVAMPED_S_artist}" ]; then
-    music_revamped_cut "${MUSIC_REVAMPED_S_artist}" "${MUSIC_REVAMPED_S_max_len}"
-    music_revamped_doubled "${MUSIC_REVAMPED_CUT}"
+  if [ -n "${MUSIC_REVAMPED_S_artist}" ] && [ "${MUSIC_REVAMPED_FORM}" != medium ]; then
+    music_revamped_text "${MUSIC_REVAMPED_S_artist}"
     music_revamped_show_now_text=$(revamped_publish_format "${MUSIC_REVAMPED_S_format}" "${music_revamped_show_now_text}" "${MUSIC_REVAMPED_DOUBLED}") || return
   fi
   music_revamped_print "${MUSIC_REVAMPED_S_before}${music_revamped_show_now_text}${MUSIC_REVAMPED_S_after}"
+}
+
+music_revamped_show_text() {
+  music_revamped_text_cap half
+  music_revamped_text "$1"
+  music_revamped_print "${MUSIC_REVAMPED_DOUBLED}"
 }
 
 music_revamped_show_icon() {
@@ -543,16 +569,26 @@ music_revamped_whole() {
   done
 }
 
+music_revamped_bar_width() {
+  music_revamped_whole "${MUSIC_REVAMPED_S_progress_width}"
+  MUSIC_REVAMPED_CAP="${MUSIC_REVAMPED_WHOLE}"
+  revamped_cache_is_number "${MUSIC_REVAMPED_S_progress_width}" || MUSIC_REVAMPED_CAP="${MUSIC_REVAMPED_DEFAULT_WIDTH}"
+  [ "${MUSIC_REVAMPED_CAP}" -le "${MUSIC_REVAMPED_MAX_WIDTH}" ] || MUSIC_REVAMPED_CAP="${MUSIC_REVAMPED_MAX_WIDTH}"
+  case "${MUSIC_REVAMPED_FORM}" in
+  medium) MUSIC_REVAMPED_CAP=$(((MUSIC_REVAMPED_CAP + 1) / 2)) ;;
+  compact) [ "${MUSIC_REVAMPED_CAP}" -le "${MUSIC_REVAMPED_COMPACT_CELLS}" ] || MUSIC_REVAMPED_CAP="${MUSIC_REVAMPED_COMPACT_CELLS}" ;;
+  *) : ;;
+  esac
+}
+
 music_revamped_show_progress() {
   music_revamped_whole "${MUSIC_REVAMPED_S_duration}"
   music_revamped_show_progress_duration="${MUSIC_REVAMPED_WHOLE}"
   [ "${music_revamped_show_progress_duration}" -gt 0 ] || return 0
   music_revamped_whole "${MUSIC_REVAMPED_S_position}"
   music_revamped_show_progress_position="${MUSIC_REVAMPED_WHOLE}"
-  music_revamped_whole "${MUSIC_REVAMPED_S_progress_width}"
-  music_revamped_show_progress_width="${MUSIC_REVAMPED_WHOLE}"
-  revamped_cache_is_number "${MUSIC_REVAMPED_S_progress_width}" || music_revamped_show_progress_width="${MUSIC_REVAMPED_DEFAULT_WIDTH}"
-  [ "${music_revamped_show_progress_width}" -le "${MUSIC_REVAMPED_MAX_WIDTH}" ] || music_revamped_show_progress_width="${MUSIC_REVAMPED_MAX_WIDTH}"
+  music_revamped_bar_width
+  music_revamped_show_progress_width="${MUSIC_REVAMPED_CAP}"
   music_revamped_show_progress_filled=$((music_revamped_show_progress_position * music_revamped_show_progress_width / music_revamped_show_progress_duration))
   [ "${music_revamped_show_progress_filled}" -le "${music_revamped_show_progress_width}" ] || music_revamped_show_progress_filled="${music_revamped_show_progress_width}"
   MUSIC_REVAMPED_BAR="" music_revamped_show_progress_cell=0
@@ -577,6 +613,14 @@ music_revamped_clock() {
 music_revamped_show_time() {
   music_revamped_whole "${MUSIC_REVAMPED_S_duration}"
   [ "${MUSIC_REVAMPED_WHOLE}" -gt 0 ] || return 0
+  case "${MUSIC_REVAMPED_FORM}" in
+  medium | compact)
+    music_revamped_clock "${MUSIC_REVAMPED_S_position}"
+    music_revamped_print "${MUSIC_REVAMPED_CLOCK}"
+    return 0
+    ;;
+  *) : ;;
+  esac
   music_revamped_clock "${MUSIC_REVAMPED_S_duration}"
   music_revamped_show_time_total="${MUSIC_REVAMPED_CLOCK}"
   music_revamped_clock "${MUSIC_REVAMPED_S_position}"
@@ -588,20 +632,18 @@ music_revamped_show() {
   now) music_revamped_show_now ;;
   icon) music_revamped_show_icon ;;
   status) music_revamped_print "${MUSIC_REVAMPED_S_status}" ;;
-  title)
-    music_revamped_doubled "${MUSIC_REVAMPED_S_title}"
-    music_revamped_print "${MUSIC_REVAMPED_DOUBLED}"
-    ;;
-  artist)
-    music_revamped_doubled "${MUSIC_REVAMPED_S_artist}"
-    music_revamped_print "${MUSIC_REVAMPED_DOUBLED}"
-    ;;
+  title) music_revamped_show_text "${MUSIC_REVAMPED_S_title}" ;;
+  artist) music_revamped_show_text "${MUSIC_REVAMPED_S_artist}" ;;
   progress) music_revamped_show_progress ;;
   *) music_revamped_show_time ;;
   esac
 }
 
 music_revamped_status() {
+  case "${2:-}" in
+  medium | compact) MUSIC_REVAMPED_FORM="$2" ;;
+  *) MUSIC_REVAMPED_FORM=full ;;
+  esac
   music_revamped_load || return
   music_revamped_now
   music_revamped_limit
@@ -611,12 +653,26 @@ music_revamped_status() {
   music_revamped_show "$1"
 }
 
+music_revamped_publish_forms() {
+  MUSIC_REVAMPED_FORM=full
+  music_revamped_publish_value=$(music_revamped_show "$1") || return
+  revamped_publish_add "@music_revamped_out_$1" "${music_revamped_publish_value}"
+  case " ${MUSIC_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for MUSIC_REVAMPED_FORM in medium compact; do
+    music_revamped_publish_value=$(music_revamped_show "$1") || return
+    revamped_publish_add "@music_revamped_out_$1_${MUSIC_REVAMPED_FORM}" "${music_revamped_publish_value}"
+  done
+  MUSIC_REVAMPED_FORM=full
+}
+
 music_revamped_publish() {
   music_revamped_refresh
   [ "${MUSIC_REVAMPED_STORED}" = 1 ] || return 0
   for music_revamped_publish_metric in ${MUSIC_REVAMPED_S_published}; do
-    music_revamped_publish_value=$(music_revamped_show "${music_revamped_publish_metric}") || return
-    revamped_publish_add "@music_revamped_out_${music_revamped_publish_metric}" "${music_revamped_publish_value}"
+    music_revamped_publish_forms "${music_revamped_publish_metric}" || return
   done
   revamped_publish_commit || :
 }
@@ -697,10 +753,10 @@ music_revamped_plan_keys() {
 music_revamped_replaced() {
   revamped_publish_breakpoints "${MUSIC_REVAMPED_S_breakpoints}"
   if [ "${MUSIC_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{' "${MUSIC_REVAMPED_PLACEHOLDERS}" '#{E:@music_revamped_out_' '}' "${MUSIC_REVAMPED_S_medium}" "${MUSIC_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{' "${MUSIC_REVAMPED_PLACEHOLDERS}" '#{E:@music_revamped_out_' '}' "${MUSIC_REVAMPED_S_medium}" "${MUSIC_REVAMPED_S_compact}" "${MUSIC_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{' "${MUSIC_REVAMPED_PLACEHOLDERS}" "#(${MUSIC_REVAMPED_JOB} status " ')' "${MUSIC_REVAMPED_S_medium}" "${MUSIC_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{' "${MUSIC_REVAMPED_PLACEHOLDERS}" "#(${MUSIC_REVAMPED_JOB} status " ')' "${MUSIC_REVAMPED_S_medium}" "${MUSIC_REVAMPED_S_compact}" "${MUSIC_REVAMPED_SHORT}" ' '
 }
 
 music_revamped_used() {

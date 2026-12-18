@@ -129,7 +129,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   [[ "${lines[1]}" == "set-option -gq @music_revamped_published now icon time" ]]
 }
 
-@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -140,7 +140,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status now) #{?#{e|>=:#{client_width},200},#(${tool} status title),#{?#{e|>=:#{client_width},120},#(${tool} status title),}} #{?#{e|>=:#{client_width},200},#(${tool} status progress),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${tool} status now),#{?#{e|>=:#{client_width},120},#(${tool} status now medium),#(${tool} status now compact)}} #{?#{e|>=:#{client_width},200},#(${tool} status title),#{?#{e|>=:#{client_width},120},#(${tool} status title medium),}} #{?#{e|>=:#{client_width},200},#(${tool} status progress),#{?#{e|>=:#{client_width},120},,}}" ]]
   [[ "${lines[1]}" == "set-option -gq @music_revamped_published now title progress" ]]
 }
 
@@ -157,7 +157,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@music_revamped_out_now},#{?#{e|>=:#{client_width},80},#{E:@music_revamped_out_now},}}#{E:@music_revamped_out_progress}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@music_revamped_out_now},#{?#{e|>=:#{client_width},80},#{E:@music_revamped_out_now_medium},}}#{?#{e|>=:#{client_width},100},#{E:@music_revamped_out_progress},#{?#{e|>=:#{client_width},80},#{E:@music_revamped_out_progress_medium},#{E:@music_revamped_out_progress_compact}}}" ]]
 }
 
 @test "plan - a status line already rewritten is left as it is, and its metrics stay recorded" {
@@ -183,6 +183,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 
 @test "plan - a setting given in the environment rides on every key, every menu item and every job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{music}'
   option next_key F6
 
@@ -197,6 +198,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 
 @test "plan - apply sends everything in one tmux call and clears a daemon's claim in jobs mode" {
   # Arrange
+  var @revamped_breakpoints off
   option next_key F6
   var status-right '#{music}'
 
@@ -245,6 +247,26 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   settled holds ticker_pid someone-else
   run sent '^set-option -gq @music_revamped_ticker_pid [0-9][0-9]*$'
   [[ "${output}" == "1" ]]
+}
+
+@test "plan - the daemon publishes the medium and compact forms beside the full one, for the names that have them" {
+  # Arrange
+  cmus "status playing" "tag title Blue Train Remastered" "tag artist John Coltrane" "position 30" "duration 60"
+  option published "title icon"
+  option max_len 8
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_title "Blue Tra..."
+  holds out_title_medium "Blue..."
+  holds out_title_compact "Blue Train R..."
+  holds out_icon ">"
+  run sent '@music_revamped_out_icon_'
+  [[ "${output}" == "0" ]]
 }
 
 @test "plan - the daemon ends when another process owns the ticker" {
