@@ -93,7 +93,7 @@ host_walk() {
 
   # Assert
   after=$(everything)
-  [[ "${before}" == "${after}" ]]
+  diff <(printf '%s\n' "${before}") <(printf '%s\n' "${after}")
 }
 
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
