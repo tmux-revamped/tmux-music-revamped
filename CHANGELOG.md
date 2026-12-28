@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.0](https://github.com/tmux-revamped/tmux-music-revamped/compare/v3.1.1...v3.2.0) (2026-12-28)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([d109da5](https://github.com/tmux-revamped/tmux-music-revamped/commit/d109da5d4373853a5a43ded829d49aa39063d31a))
+* offer no file after a fish option's value ([d7e119a](https://github.com/tmux-revamped/tmux-music-revamped/commit/d7e119a115f74de4173abd9cbd52d2928fbdb5a4))
+
+### Features
+
+* draw shorter music forms on narrow clients ([39aab2c](https://github.com/tmux-revamped/tmux-music-revamped/commit/39aab2c53e4f80351397ae39ea38fd2922cae2c5))
+* drop track details on narrow clients ([e03bfe6](https://github.com/tmux-revamped/tmux-music-revamped/commit/e03bfe67cae42d44c632f25ca7530a609af8ce96))
+
 ## [3.1.1](https://github.com/tmux-revamped/tmux-music-revamped/compare/v3.1.0...v3.1.1) (2026-11-30)
 
 ### Bug Fixes
